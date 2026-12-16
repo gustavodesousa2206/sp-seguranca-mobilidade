@@ -1,5 +1,19 @@
+# dados brutos: so sobem as fontes pequenas
+data/raw/*
+!data/raw/metro/
+!data/raw/censo/
+!data/raw/distritos/
+!data/raw/_sptrans_gtfs/
+data/raw/_sptrans_gtfs/*
+!data/raw/_sptrans_gtfs/stops.txt
+!data/raw/_sptrans_gtfs/routes.txt
+
+# dados tratados
+data/processed/ssp_2026_tratado*.csv
+
+# Jupyter e Python
 .ipynb_checkpoints/
 __pycache__/
+*.pyc
 .venv/
-data/raw/
-data/processed/
+notebooks/cache/
