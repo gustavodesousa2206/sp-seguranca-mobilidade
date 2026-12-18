@@ -1,0 +1,20 @@
+name: sp-mobilidade
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pandas
+  - numpy
+  - geopandas
+  - shapely
+  - statsmodels
+  - scikit-learn
+  - matplotlib
+  - openpyxl
+  - jupyter
+  - osmnx
+  - plotly
+  - pip
+  - pip:
+      - streamlit
+      - folium

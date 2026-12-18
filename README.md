@@ -29,13 +29,15 @@ Dados jan–out/2026: 359.282 boletins da capital (após remover registros admin
 - **Teste temporal** (treino em jan–ago, teste em set–out): o M2 supera M0 e M1, mas não a simples repetição do histórico da própria estação. O modelo explica o nível geral e serve para estações sem histórico; não prevê com precisão cada estação.
 - **Nível de distrito**: população (0,35), fluxo (0,15) e área (−0,26) associam-se ao total de roubos e furtos; correlação fora da amostra de 0,49.
 
-Os números completos estão no artigo (`docs/Artigo_ocorrencias_metro_SP.docx`) e nas tabelas de `data/aggregated/`.
+Os números completos estão nas tabelas de `data/aggregated/`.
 
 ## Estrutura do repositório
 
 ```
 sp-seguranca-mobilidade/
 ├── README.md
+├── environment.yml
+├── requirements.txt
 ├── src/
 │   └── app.py                       # painel Streamlit
 ├── notebooks/
@@ -53,8 +55,6 @@ sp-seguranca-mobilidade/
 │   ├── raw/                         # dados baixados (não versionados)
 │   ├── processed/                   # saídas dos notebooks 02–04
 │   └── aggregated/                  # tabelas finais (saídas dos notebooks 05–10)
-└── docs/
-    └── Artigo_ocorrencias_metro_SP.docx
 ```
 
 ## Dados de entrada
@@ -80,13 +80,18 @@ Ao gerar o CSV a partir do xlsx, converta as datas do Excel para `AAAA-MM-DD`, a
 
 ## Ambiente
 
-Windows, conda, ambiente `sp-mobilidade`.
+Windows, conda, ambiente `sp-mobilidade`, criado a partir do arquivo `environment.yml`:
 
 ```bash
-conda create -n sp-mobilidade python=3.11
+conda env create -f environment.yml
 conda activate sp-mobilidade
-conda install -c conda-forge pandas numpy geopandas shapely statsmodels scikit-learn matplotlib openpyxl jupyter osmnx plotly
-pip install streamlit folium
+jupyter lab
+```
+
+O painel (`src/app.py`) só precisa do `requirements.txt` (streamlit, pandas, folium, numpy) e dos arquivos de `data/aggregated/`:
+
+```bash
+streamlit run src/app.py
 ```
 
 Os notebooks usam caminhos relativos (`../data/...`); abra-os a partir da pasta `notebooks/`.
@@ -131,11 +136,11 @@ Os parâmetros `FILTRO` (08 e 10) permitem restringir a contagem, por exemplo a 
 4. O notebook 06 precisa rodar depois do 05, e o 07 depois do 06; se não, o modelo por distrito usa contagens desatualizadas.
 5. Ajuste `DATA_CORTE` no 10 e confira, na tabela mensal do notebook, se o último mês está completo.
 
-## 7. Método em resumo
+## Método em resumo
 
 - Atribuição espacial: cada ocorrência com coordenada e hora válidas vai para a estação mais próxima, desde que a até 300 m (EPSG:31983). Só dias úteis.
 - Unidade de análise: estação × hora (1.488 células).
-- Modelo M2:*binomial negativo (NB2), `ln μ(s,h) = ln(dias úteis) + β_h + β1·ln(fluxo) + β2·ln(população do distrito)`. O fluxo é a média diária de dia útil, uma por estação; o formato horário vem do efeito da hora, comum a todas as estações. Não há fluxo por hora nos dados públicos.
+- Modelo M2: binomial negativo (NB2), `ln μ(s,h) = ln(dias úteis) + β_h + β1·ln(fluxo) + β2·ln(população do distrito)`. O fluxo é a média diária de dia útil, uma por estação; o formato horário vem do efeito da hora, comum a todas as estações. Não há fluxo por hora nos dados públicos.
 - Comparação: M0 (hora), M1 (+ fluxo), M2 (+ população), M3 (+ fluxo × hora). Validação cruzada em 5 partes por estação (`GroupKFold`), com MAE e correlação de Spearman por célula e por estação; erros-padrão agrupados por estação.
 - Robustez: duas versões da contagem (todas × sem coordenadas repetidas ≥ 50 vezes).
 - Teste temporal: treino jan–ago, teste set–out. Linhas de base: "repete o treino (estação × hora)" e "repete o treino (estação)".
@@ -172,5 +177,6 @@ Abas: Estação × hora (perfil por estação, mapa por hora, ranking), Estaçõ
 - Cameron, A. C.; Trivedi, P. K. (2013). *Regression Analysis of Count Data*. 2. ed. Cambridge University Press.
 - Ceccato, V.; Moreira, G. C. (2021). The dynamics of thefts and robberies in São Paulo's Metro, Brazil. *European Journal on Criminal Policy and Research*, 27(3), 353–373.
 - Cohen, L. E.; Felson, M. (1979). Social change and crime rate trends: a routine activity approach. *American Sociological Review*, 44(4), 588–608.
-- Li, L.; Kim, Y.-A. (2023). Subway station and neighborhood crime: an egohood analysis using subway ridership and crime data in New York City. *Crime & Delinquency*, 69(11), 2303–2328.
-- Smith, M. J.; Clarke, R. V. (2000). Crime and public transport. *Crime and Justice*, 27, 169–233.
+- Irvin-Erickson, Y.; La Vigne, N. (2015). A spatio-temporal analysis of crime at Washington, DC metro rail: stations' crime-generating and crime-attracting characteristics as transportation nodes and places. *Crime Science*, 4(14).
+- Li, N.; Kim, Y.-A. (2023). Subway station and neighborhood crime: an egohood analysis using subway ridership and crime data in New York City. *Crime & Delinquency*, 69(11), 2303–2328.
+- Moreira, G. C.; Ceccato, V. (2021). Testing theft transmission in and around São Paulo metro stations, Brazil. *Journal of Transport Geography*, 94.
