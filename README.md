@@ -36,7 +36,7 @@ Os números completos estão nas tabelas de `data/aggregated/`.
 ```
 sp-seguranca-mobilidade/
 ├── README.md
-├── environment.yml
+├── environment-notebooks.yml        # ambiente conda dos notebooks
 ├── requirements.txt
 ├── src/
 │   └── app.py                       # painel Streamlit
@@ -80,15 +80,16 @@ Ao gerar o CSV a partir do xlsx, converta as datas do Excel para `AAAA-MM-DD`, a
 
 ## Ambiente
 
-Windows, conda, ambiente `sp-mobilidade`, criado a partir do arquivo `environment.yml`:
+Windows, conda, ambiente `sp-mobilidade`, criado a partir do arquivo `environment-notebooks.yml`:
 
 ```bash
-conda env create -f environment.yml
+conda env create -f environment-notebooks.yml
 conda activate sp-mobilidade
 jupyter lab
 ```
 
-O painel (`src/app.py`) só precisa do `requirements.txt` (streamlit, pandas, folium, numpy) e dos arquivos de `data/aggregated/`:
+O painel (`src/app.py`) só precisa do `requirements.txt` (streamlit, pandas, folium, numpy) e dos arquivos de `data/aggregated/`. Por isso o arquivo conda não se chama `environment.yml`: o Streamlit Cloud daria prioridade a ele e tentaria instalar pacotes que o painel não usa.
+
 
 ```bash
 streamlit run src/app.py
